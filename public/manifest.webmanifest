@@ -1,0 +1,14 @@
+{
+  "name": "Stromblick",
+  "short_name": "Stromblick",
+  "description": "Electricity prices, generation mix and renewable forecasts for Germany, Austria and Switzerland.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f2",
+  "theme_color": "#14201b",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
