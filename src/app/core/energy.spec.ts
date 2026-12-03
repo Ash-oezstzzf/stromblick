@@ -11,6 +11,7 @@ import {
   nextDay,
   parseCountryData,
   pointsOnDay,
+  priceLevel,
   stats,
   toPoints,
   valueAt,
@@ -136,5 +137,17 @@ describe('niceTicks', () => {
     expect(niceTicks(12, 87)).toEqual([0, 25, 50, 75, 100]);
     expect(niceTicks(-12, 30)).toEqual([-20, 0, 20, 40]);
     expect(niceTicks(0, 0)).toEqual([0, 1]);
+  });
+});
+
+describe('priceLevel', () => {
+  const day = toPoints(quarter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]));
+  it('places a price in the lower, middle or upper third of the day', () => {
+    expect(priceLevel(2, day)).toBe('low');
+    expect(priceLevel(6, day)).toBe('mid');
+    expect(priceLevel(11, day)).toBe('high');
+  });
+  it('needs enough values', () => {
+    expect(priceLevel(5, day.slice(0, 4))).toBeNull();
   });
 });

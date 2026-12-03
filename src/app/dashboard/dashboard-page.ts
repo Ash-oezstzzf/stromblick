@@ -25,6 +25,7 @@ import {
   latest,
   nextDay,
   pointsOnDay,
+  priceLevel,
   stats,
   toCentsPerKwh,
   toPoints,
@@ -76,9 +77,17 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
             <p class="value">
               {{ ct(p.v) }} <span class="unit">{{ i18n.t('tile.priceUnit') }}</span>
             </p>
+            @if (level(); as l) {
+              <p class="level" [attr.data-level]="l">
+                <span class="level-icon" aria-hidden="true">{{
+                  l === 'low' ? '↓' : l === 'high' ? '↑' : '→'
+                }}</span>
+                {{ i18n.t(levelKey(l)) }}
+              </p>
+            }
             <p class="note">
               {{ i18n.t('tile.priceEur', { value: i18n.number(p.v, 2) }) }} ·
-              {{ i18n.clock(p.t) }}–{{ i18n.clock(p.t + priceStep()) }}
+              <span class="nowrap">{{ i18n.clock(p.t) }}–{{ i18n.clock(p.t + priceStep()) }}</span>
             </p>
           } @else {
             <p class="value muted">{{ i18n.t('tile.noValue') }}</p>
@@ -382,6 +391,11 @@ export class DashboardPage {
   protected readonly priceNow = computed(() =>
     this.price() ? valueAt(this.price()!, this.energy.now()) : null,
   );
+  protected readonly level = computed(() => {
+    const now = this.priceNow();
+    return now ? priceLevel(now.v, pointsOnDay(this.pricePoints(), this.today())) : null;
+  });
+  protected levelKey = (level: string) => `level.${level}` as TranslationKey;
   protected readonly todayStats = computed(() =>
     stats(pointsOnDay(this.pricePoints(), this.today())),
   );

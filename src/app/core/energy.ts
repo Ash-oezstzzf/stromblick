@@ -265,3 +265,13 @@ export function hasDay(points: Point[], day: string): boolean {
 
 /** localStorage key for the last country viewed, so "/" opens it again. */
 export const LAST_COUNTRY_KEY = 'stromblick-country';
+
+export type PriceLevel = 'low' | 'mid' | 'high';
+
+/** Where a price sits within the day's prices: lowest third, middle third or highest third. */
+export function priceLevel(value: number, day: Point[]): PriceLevel | null {
+  const values = day.flatMap((p) => (p.v === null ? [] : [p.v])).sort((a, b) => a - b);
+  if (values.length < 8) return null;
+  const at = (q: number) => values[Math.min(values.length - 1, Math.floor(q * values.length))];
+  return value <= at(1 / 3) ? 'low' : value >= at(2 / 3) ? 'high' : 'mid';
+}

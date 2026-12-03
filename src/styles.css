@@ -766,3 +766,29 @@ thead th:first-child {
     padding: 0.35rem 0.6rem;
   }
 }
+
+.nowrap {
+  white-space: nowrap;
+}
+.tile-hero .level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  margin: 0.15rem 0 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f6f2;
+}
+.tile-hero .level[data-level='low'] {
+  background: #1f5a33;
+}
+.tile-hero .level[data-level='high'] {
+  background: #6b2420;
+}
+.level-icon {
+  font-weight: 800;
+}
