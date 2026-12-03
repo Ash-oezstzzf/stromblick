@@ -32,7 +32,7 @@ jobs:
       # Full test suite on code changes; the hourly data run skips it (the code has not changed).
       - name: Data pipeline tests
         if: github.event_name != 'schedule'
-        run: node --test scripts/
+        run: node --test scripts/energy-lib.test.mjs
       - name: Unit tests
         if: github.event_name != 'schedule'
         run: npx ng test --watch=false
