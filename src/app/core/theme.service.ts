@@ -20,7 +20,7 @@ export class ThemeService {
       this.document.documentElement.dataset['theme'] = theme;
       this.document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', theme === 'dark' ? '#0e1512' : '#f5f6f2');
+        ?.setAttribute('content', theme === 'dark' ? '#0c0c0d' : '#fafafa');
     });
   }
 

@@ -2,28 +2,28 @@
    Chart colours follow a validated categorical palette (colour-vision-deficiency safe in stacking order). */
 :root {
   color-scheme: light;
-  --paper: #f5f6f2;
+  --paper: #fafafa;
   --card: #ffffff;
-  --ink: #14201b;
-  --ink-soft: #4a5751;
-  --line: #dde2dc;
-  --accent: #0b6b4f;
+  --ink: #111113;
+  --ink-soft: #52525b;
+  --line: #e4e4e7;
+  --accent: #3f6212;
   --accent-ink: #ffffff;
-  --brand: #f2b705;
-  --brand-bg: #14201b;
+  --brand: #c6f432;
+  --brand-bg: #111113;
   --warn-bg: #fff4dc;
   --warn-ink: #6b4a00;
   --error-bg: #fdeceb;
   --error-ink: #8a1f17;
   --focus: #1e5aa8;
   --radius: 14px;
-  --shadow: 0 1px 2px rgba(20, 32, 27, 0.05), 0 8px 24px rgba(20, 32, 27, 0.06);
+  --shadow: 0 1px 2px rgba(17, 17, 19, 0.05), 0 8px 24px rgba(17, 17, 19, 0.06);
 
   /* chart chrome */
   --surface: #ffffff;
   --grid: #e7e7e7;
   --axis: #c2c2c2;
-  --tick: #5c6661;
+  --tick: #5c5c66;
   --series-blue: #257de0;
   --series-green: #008a17;
   --window-wash: rgba(0, 138, 23, 0.1);
@@ -42,14 +42,14 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0e1512;
-  --card: #16201b;
-  --ink: #e8efe9;
-  --ink-soft: #a7b5ad;
-  --line: #2a3630;
-  --accent: #5fd3a5;
-  --accent-ink: #0e1512;
-  --brand-bg: #22302a;
+  --paper: #0c0c0d;
+  --card: #161618;
+  --ink: #f2f2f3;
+  --ink-soft: #a1a1aa;
+  --line: #2a2a2e;
+  --accent: #c6f432;
+  --accent-ink: #0c0c0d;
+  --brand-bg: #1f1f22;
   --warn-bg: #3a2e10;
   --warn-ink: #ffd88a;
   --error-bg: #3d1a17;
@@ -57,10 +57,10 @@
   --focus: #8ab4f8;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
 
-  --surface: #16201b;
-  --grid: #2c3631;
-  --axis: #4a5550;
-  --tick: #a7b5ad;
+  --surface: #161618;
+  --grid: #2c2c30;
+  --axis: #4d4d55;
+  --tick: #a1a1aa;
   --series-blue: #338ced;
   --series-green: #0aac23;
   --window-wash: rgba(10, 172, 35, 0.14);
@@ -435,12 +435,12 @@ main {
 .tile-hero {
   background: var(--brand-bg);
   border-color: transparent;
-  color: #f5f6f2;
+  color: #f4f4f5;
 }
 .tile-hero h2,
 .tile-hero .unit,
 .tile-hero .note {
-  color: #c9d3cd;
+  color: #d4d4d8;
 }
 .tile-hero .value {
   font-size: 2.4rem;
@@ -794,7 +794,7 @@ thead th:first-child {
   font-size: 0.85rem;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.1);
-  color: #f5f6f2;
+  color: #f4f4f5;
 }
 .tile-hero .level[data-level='low'] {
   background: #1f5a33;
@@ -823,26 +823,26 @@ thead th:first-child {
   --header-h: 3.5rem;
   --glass: rgba(255, 255, 255, 0.64);
   --glass-strong: rgba(255, 255, 255, 0.86);
-  --glass-line: rgba(20, 32, 27, 0.1);
+  --glass-line: rgba(17, 17, 19, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.8);
-  --glass-shadow: 0 1px 2px rgba(20, 32, 27, 0.04), 0 12px 32px rgba(20, 32, 27, 0.07);
+  --glass-shadow: 0 1px 2px rgba(17, 17, 19, 0.04), 0 12px 32px rgba(17, 17, 19, 0.07);
   --price-tint: rgba(242, 183, 5, 0.16);
-  --orb-blue: rgba(37, 125, 224, 0.12);
-  --orb-teal: rgba(0, 184, 148, 0.1);
-  --grid-line: rgba(20, 32, 27, 0.05);
-  --hero-glass: rgba(20, 32, 27, 0.92);
+  --orb-haze: rgba(113, 113, 122, 0.1);
+  --orb-lime: rgba(163, 230, 53, 0.16);
+  --grid-line: rgba(17, 17, 19, 0.05);
+  --hero-glass: rgba(17, 17, 19, 0.92);
 }
 :root[data-theme='dark'] {
-  --glass: rgba(22, 32, 27, 0.6);
-  --glass-strong: rgba(16, 24, 20, 0.86);
+  --glass: rgba(22, 22, 24, 0.6);
+  --glass-strong: rgba(16, 16, 18, 0.86);
   --glass-line: rgba(255, 255, 255, 0.08);
   --glass-shine: rgba(255, 255, 255, 0.06);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.35);
   --price-tint: rgba(242, 183, 5, 0.14);
-  --orb-blue: rgba(51, 140, 237, 0.16);
-  --orb-teal: rgba(0, 168, 136, 0.12);
+  --orb-haze: rgba(161, 161, 170, 0.08);
+  --orb-lime: rgba(198, 244, 50, 0.1);
   --grid-line: rgba(255, 255, 255, 0.04);
-  --hero-glass: rgba(30, 44, 37, 0.88);
+  --hero-glass: rgba(31, 31, 34, 0.88);
 }
 :root:has(.tile-hero .level[data-level='low']) {
   --price-tint: rgba(10, 172, 35, 0.16);
@@ -881,15 +881,15 @@ html {
   top: -14%;
   transition: --price-tint 1.2s ease;
 }
-.orb-blue {
+.orb-haze {
   --size: min(780px, 125vw);
-  --tint: var(--orb-blue);
+  --tint: var(--orb-haze);
   right: -18%;
   top: 22%;
 }
-.orb-teal {
+.orb-lime {
   --size: min(640px, 110vw);
-  --tint: var(--orb-teal);
+  --tint: var(--orb-lime);
   left: 10%;
   top: 64%;
 }
@@ -917,7 +917,7 @@ html {
   backdrop-filter: blur(16px) saturate(160%);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    0 10px 30px rgba(20, 32, 27, 0.08);
+    0 10px 30px rgba(17, 17, 19, 0.08);
 }
 :root[data-theme='dark'] .site-header {
   box-shadow:
@@ -956,7 +956,7 @@ html {
   transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    0 18px 40px rgba(20, 32, 27, 0.12);
+    0 18px 40px rgba(17, 17, 19, 0.12);
 }
 .countries a.active {
   -webkit-backdrop-filter: none;
@@ -976,7 +976,7 @@ html {
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 24px 50px rgba(20, 32, 27, 0.22);
+    0 24px 50px rgba(17, 17, 19, 0.22);
 }
 
 /* Parallax (transforms only; --sy stays unset, so 0, under reduced motion). */
@@ -984,10 +984,10 @@ html {
   .orb-price {
     transform: translate3d(0, max(-260px, calc(var(--sy, 0) * -0.12px)), 0);
   }
-  .orb-blue {
+  .orb-haze {
     transform: translate3d(0, max(-260px, calc(var(--sy, 0) * -0.07px)), 0);
   }
-  .orb-teal {
+  .orb-lime {
     transform: translate3d(0, max(-260px, calc(var(--sy, 0) * -0.04px)), 0);
   }
   .grid-layer {

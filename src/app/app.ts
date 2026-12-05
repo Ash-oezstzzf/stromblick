@@ -15,8 +15,8 @@ import { ThemeService } from './core/theme.service';
          current price level (styles.css); all of them drift slowly as you scroll. -->
     <div class="backdrop" aria-hidden="true">
       <div class="orb orb-price"></div>
-      <div class="orb orb-blue"></div>
-      <div class="orb orb-teal"></div>
+      <div class="orb orb-haze"></div>
+      <div class="orb orb-lime"></div>
       <div class="grid-layer"></div>
     </div>
     <header class="site-header">
