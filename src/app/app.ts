@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { COUNTRY_IDS } from './core/energy';
 import { TranslationKey } from './core/i18n/en';
@@ -11,6 +11,14 @@ import { ThemeService } from './core/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main">{{ i18n.t('nav.skip') }}</a>
+    <!-- Soft glows and a faint grid behind every page. The "price" glow takes the colour of the
+         current price level (styles.css); all of them drift slowly as you scroll. -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="orb orb-price"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-teal"></div>
+      <div class="grid-layer"></div>
+    </div>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" routerLink="/">
@@ -90,4 +98,31 @@ export class App {
   protected readonly countries = COUNTRY_IDS;
   protected readonly sourceCode = 'https://github.com/Ash-oezstzzf/stromblick';
   protected countryKey = (id: string) => `country.${id}` as TranslationKey;
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    // Parallax: publish the scroll position as --sy (once per frame); the CSS moves the glows by a
+    // fraction of it. Nothing moves for visitors who prefer reduced motion.
+    afterNextRender(() => {
+      const view = document.defaultView;
+      if (!view || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const root = document.documentElement;
+      let queued = false;
+      const update = () => {
+        queued = false;
+        root.style.setProperty('--sy', String(Math.round(view.scrollY)));
+      };
+      view.addEventListener(
+        'scroll',
+        () => {
+          if (!queued) {
+            queued = true;
+            view.requestAnimationFrame(update);
+          }
+        },
+        { passive: true },
+      );
+      update();
+    });
+  }
 }
