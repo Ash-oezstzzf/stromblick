@@ -1057,3 +1057,16 @@ html {
     width: calc(100% - 1rem);
   }
 }
+
+/* Positioned, so visually hidden text (the country names on small screens, labels in the table)
+   stays inside its box instead of widening the page. */
+.countries a,
+.table-scroll {
+  position: relative;
+}
+/* A phone zoomed to 200%: the tiles stack, so a value like -0.19 ct/kWh has the full width. */
+@media (max-width: 320px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
