@@ -510,7 +510,7 @@ main {
 }
 .answers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1rem;
 }
 .answer {
@@ -555,6 +555,17 @@ main {
   min-height: 36px;
   font-weight: 600;
   color: var(--ink-soft);
+}
+/* A phone zoomed to 200% leaves under 180px: tighter buttons that may wrap, never off screen. */
+@media (max-width: 320px) {
+  .day-switch {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .day-switch button {
+    flex: 1 1 auto;
+    padding-inline: 0.6rem;
+  }
 }
 .day-switch button[aria-pressed='true'] {
   background: var(--ink);
