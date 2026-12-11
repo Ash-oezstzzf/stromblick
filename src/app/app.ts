@@ -1,13 +1,21 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  afterNextRender,
+  inject,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { COUNTRY_IDS } from './core/energy';
 import { TranslationKey } from './core/i18n/en';
 import { I18nService, LANGUAGES } from './core/i18n/i18n.service';
 import { ThemeService } from './core/theme.service';
 
+import { UpdateNotice } from './core/update-notice';
+
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, UpdateNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main">{{ i18n.t('nav.skip') }}</a>
@@ -89,6 +97,7 @@ import { ThemeService } from './core/theme.service';
         {{ i18n.t('footer.license') }}
       </p>
     </footer>
+    <app-update-notice />
   `,
 })
 export class App {

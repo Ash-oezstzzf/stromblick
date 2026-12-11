@@ -57,8 +57,8 @@ jobs:
       - name: Use fixture data for pull-request builds
         if: github.event_name == 'pull_request'
         run: node scripts/write-fixture.mjs dist/stromblick/browser/data
-      - name: Serve the app for deep links (GitHub Pages answers unknown paths with 404.html)
-        run: cp dist/stromblick/browser/index.html dist/stromblick/browser/404.html
+      - name: One HTML file per page with its own title and link preview; 404.html for the rest
+        run: node scripts/static-pages.mjs dist/stromblick/browser static-pages.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'
         with:

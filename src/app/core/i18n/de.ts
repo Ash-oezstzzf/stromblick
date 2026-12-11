@@ -99,4 +99,7 @@ export const DE: Record<TranslationKey, string> = {
   'notFound.heading': 'Seite nicht gefunden',
   'notFound.body': 'Diese Adresse gibt es nicht.',
   'notFound.back': 'Zum Dashboard',
+  'update.ready': 'Eine neue Version von Stromblick ist bereit.',
+  'update.reload': 'Neu laden',
+  'update.dismiss': 'Schließen: diese Version vorerst weiter nutzen',
 };

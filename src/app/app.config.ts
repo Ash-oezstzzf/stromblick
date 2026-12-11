@@ -4,10 +4,12 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withNavigationErrorHandler,
   withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { reloadOnStaleChunk } from './core/stale-chunk';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,6 +20,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
       withViewTransitions({ skipInitialTransition: true }),
+      withNavigationErrorHandler(reloadOnStaleChunk),
     ),
     // Offline support: the app shell is cached, data files are network-first with a cached fallback.
     provideServiceWorker('ngsw-worker.js', {

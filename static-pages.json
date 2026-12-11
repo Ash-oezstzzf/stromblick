@@ -1,0 +1,29 @@
+{
+  "siteUrl": "https://ash-oezstzzf.github.io/stromblick/",
+  "siteName": "Stromblick",
+  "locale": "en_GB",
+  "image": "og-image.png",
+  "imageAlt": "Stromblick dashboard: today's electricity price, generation mix and renewable share for Germany",
+  "pages": [
+    {
+      "path": "",
+      "title": "Stromblick: electricity prices and generation for DE, AT and CH",
+      "description": "When is electricity cheapest and greenest today? Day-ahead prices, generation mix and renewable forecasts for Germany, Austria and Switzerland, updated hourly."
+    },
+    {
+      "path": "de",
+      "title": "Germany: electricity price now · Stromblick",
+      "description": "Today's day-ahead electricity price in Germany hour by hour, the cheapest and greenest hours, and where the power comes from. Updated hourly."
+    },
+    {
+      "path": "at",
+      "title": "Austria: electricity price now · Stromblick",
+      "description": "Today's day-ahead electricity price in Austria hour by hour, the cheapest and greenest hours, and where the power comes from. Updated hourly."
+    },
+    {
+      "path": "ch",
+      "title": "Switzerland: electricity price now · Stromblick",
+      "description": "Today's day-ahead electricity price in Switzerland hour by hour, the cheapest and greenest hours, and where the power comes from. Updated hourly."
+    }
+  ]
+}

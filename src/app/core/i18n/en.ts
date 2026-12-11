@@ -96,6 +96,9 @@ export const EN = {
   'notFound.heading': 'Page not found',
   'notFound.body': 'This address does not exist.',
   'notFound.back': 'Go to the dashboard',
+  'update.ready': 'A new version of Stromblick is ready.',
+  'update.reload': 'Reload',
+  'update.dismiss': 'Dismiss: keep using this version for now',
 } as const;
 
 export type TranslationKey = keyof typeof EN;
