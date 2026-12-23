@@ -282,7 +282,7 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
             />
             <details>
               <summary>{{ i18n.t('chart.table') }}</summary>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="group" aria-labelledby="mix-heading">
                 <table>
                   <caption>
                     {{

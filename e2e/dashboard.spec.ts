@@ -146,6 +146,24 @@ test('keyboard users can read chart values', async ({ page }) => {
   await expect(plot.locator('.tooltip')).toContainText(/00:00–00:15/);
 });
 
+test('keyboard users can scroll the generation table when it is wider than the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await serveData(page);
+  await page.goto('./de');
+  const table = page.getByRole('group', { name: 'Where the power comes from' });
+  await page
+    .locator('details', { has: page.locator('.table-scroll') })
+    .locator('summary')
+    .click();
+  // Focus comes from the element itself, not only from browsers that make every scroll area focusable.
+  await expect(table).toHaveAttribute('tabindex', '0');
+  await table.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
 test('shows estimated CO2 now, the last 24 hours and the lowest window, labelled as an estimate', async ({
   page,
 }) => {
