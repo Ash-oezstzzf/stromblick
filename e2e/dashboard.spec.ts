@@ -127,8 +127,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('app-bar-chart svg .bar').first()).toBeVisible();
     await page
       .locator('details')
-      .first()
-      .evaluate((el) => ((el as HTMLDetailsElement).open = true));
+      .evaluateAll((els) => els.forEach((el) => ((el as HTMLDetailsElement).open = true)));
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -141,8 +140,78 @@ for (const theme of ['light', 'dark'] as const) {
 test('keyboard users can read chart values', async ({ page }) => {
   await serveData(page);
   await page.goto('./de');
-  const plot = page.locator('app-bar-chart .plot');
+  const plot = page.locator('app-bar-chart .plot').first();
   await plot.focus();
   await page.keyboard.press('Home');
   await expect(plot.locator('.tooltip')).toContainText(/00:00–00:15/);
+});
+
+test('shows estimated CO2 now, the last 24 hours and the lowest window, labelled as an estimate', async ({
+  page,
+}) => {
+  // A full 24 hours of estimates (the fixture only covers today so far), lowest around midday.
+  const end = Math.floor(Date.now() / 900_000) * 900;
+  const values = Array.from({ length: 96 }, (_, i) =>
+    Math.round(400 - 250 * Math.sin((i / 95) * Math.PI)),
+  );
+  await serveData(page, (d) => ({
+    ...d,
+    co2: { start: end - 95 * 900, step: 900, values, fetchedAt: new Date().toISOString() },
+  }));
+  await page.goto('./de');
+  const tile = page.locator('.tile-co2');
+  await expect(tile.getByRole('heading', { name: 'CO₂ per kWh' })).toBeVisible();
+  await expect(tile.locator('.value')).toHaveText(/^\s*\d+ g\/kWh\s*$/);
+  await expect(tile).toContainText('estimated from generation');
+  // The level is spelled out, not only shown by colour.
+  await expect(tile.locator('.co2-level')).toContainText(/(Low|Typical|High) for the last 24 h/);
+
+  const card = page.locator('section', {
+    has: page.getByRole('heading', { name: 'CO₂ over the last 24 hours' }),
+  });
+  await expect(card.getByText(/Lowest 3 h: /)).toBeVisible();
+  // These are past hours: never labelled "Tomorrow".
+  await expect(card.getByText(/Lowest 3 h: /)).not.toContainText('Tomorrow');
+  await expect(card.locator('svg .bar.in-window').first()).toBeVisible();
+  await expect(card).toContainText('An estimate, not a measurement');
+  await expect(card).toContainText('not counted');
+
+  await page.getByRole('radio', { name: '5 h' }).check();
+  await expect(card.getByText(/Lowest 5 h: /)).toBeVisible();
+  await expect(
+    page.getByText('Based on the renewable share forecast. There is no CO₂ forecast.'),
+  ).toBeVisible();
+
+  // Table view marks the hours in the lowest window in words.
+  await card.getByText('Show data as table').click();
+  await expect(card.locator('tbody tr').first()).toBeVisible();
+  expect(await card.locator('tbody td', { hasText: /^Yes$/ }).count()).toBeGreaterThanOrEqual(5);
+
+  // Keyboard reading.
+  const plot = card.locator('.plot');
+  await plot.focus();
+  await page.keyboard.press('End');
+  await expect(plot.locator('.tooltip')).toContainText(/g\/kWh/);
+});
+
+test('an older data file without CO2 still loads and says the estimate is missing', async ({
+  page,
+}) => {
+  await serveData(page, (d) => {
+    const { co2: _drop, ...rest } = d;
+    return rest;
+  });
+  await page.goto('./de');
+  await expect(page.getByRole('heading', { name: 'Price now' })).toBeVisible();
+  await expect(page.locator('.tile-co2')).toContainText('No value');
+  await expect(page.getByText('No CO₂ estimate in this data yet.').first()).toBeVisible();
+  await expect(page.locator('app-stack-chart')).toHaveCount(2);
+});
+
+test('the CO2 section is translated into German', async ({ page }) => {
+  await serveData(page);
+  await page.goto('./ch');
+  await page.getByLabel('Language').selectOption('de');
+  await expect(page.getByRole('heading', { name: 'CO₂ in den letzten 24 Stunden' })).toBeVisible();
+  await expect(page.locator('.tile-co2')).toContainText('geschätzt aus der Erzeugung');
 });

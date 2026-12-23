@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fetches prices, generation mix and renewable forecasts for DE, AT and CH from the Energy-Charts API
+// Fetches prices, generation mix and renewable forecasts for DE, AT and CH, estimates CO2 intensity from the Energy-Charts API
 // (Fraunhofer ISE, CC BY 4.0) and writes public/data/<country>.json plus public/data/index.json.
 //
 // Runs hourly in GitHub Actions. The API allows about 2 requests per minute per endpoint and answers
@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import {
   COUNTRIES,
   DataError,
+  co2FromPower,
   countryFile,
   isoDay,
   parseForecast,
@@ -117,12 +118,15 @@ async function main() {
         parseForecast,
       ),
     };
+    // Derived from the generation just fetched: no extra request. If power failed, CO2 is kept from
+    // the last run together with it.
+    const co2 = sections.power ? co2FromPower(sections.power) : null;
     const missing = Object.entries(sections)
       .filter(([, v]) => !v)
       .map(([k]) => k);
     failures += missing.length;
-    const previous = missing.length ? await previousFile(country.id) : null;
-    const file = countryFile(country, sections, previous, now);
+    const previous = missing.length || !co2 ? await previousFile(country.id) : null;
+    const file = countryFile(country, { ...sections, co2 }, previous, now);
     await writeFile(join(OUT, `${country.id}.json`), JSON.stringify(file));
     index.countries.push({ id: country.id, zone: country.zone, complete: missing.length === 0 });
     console.log(missing.length ? `  kept from the last run: ${missing.join(', ')}` : '  ok');

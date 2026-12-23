@@ -57,6 +57,7 @@ export const DE: Record<TranslationKey, string> = {
   'day.tomorrow': 'morgen',
   'day.Today': 'Heute',
   'day.Tomorrow': 'Morgen',
+  'day.Yesterday': 'Gestern',
   'price.heading': 'Preis im Tagesverlauf',
   'price.caption':
     'Day-Ahead-Preis je 15 Minuten in ct/kWh. Die günstigsten {hours} h sind hervorgehoben.',
@@ -80,6 +81,26 @@ export const DE: Record<TranslationKey, string> = {
   'group.biomass': 'Biomasse',
   'group.nuclear': 'Kernkraft',
   'group.coal': 'Kohle',
+  'tile.co2': 'CO₂ pro kWh',
+  'tile.co2Note': 'geschätzt aus der Erzeugung, {time}',
+  'co2.unit': 'g/kWh',
+  'co2.level.low': 'Niedrig für die letzten 24 h',
+  'co2.level.mid': 'Üblich für die letzten 24 h',
+  'co2.level.high': 'Hoch für die letzten 24 h',
+  'co2.heading': 'CO₂ in den letzten 24 Stunden',
+  'co2.caption':
+    'Geschätzte CO₂-Emissionen pro im Land erzeugter kWh über den Lebenszyklus. Die niedrigsten {hours} h sind hervorgehoben.',
+  'co2.best': 'Niedrigste {hours} h: {from}–{to}, etwa {value} g/kWh.',
+  'co2.summary': 'CO₂-Diagramm, letzte 24 Stunden: von {min} bis {max} g pro kWh.',
+  'co2.greenColumn': 'Im niedrigsten Zeitfenster',
+  'co2.yes': 'Ja',
+  'co2.method':
+    'Eine Schätzung, keine Messung: Anteil jeder Quelle an der Erzeugung mal ihre Lebenszyklus-Emissionen (Medianwerte des IPCC). Strom aus Nachbarländern wird nicht mitgerechnet. Eine CO₂-Prognose gibt es nicht, daher nutzt der Planer die Erneuerbaren-Prognose.',
+  'co2.missing':
+    'In diesen Daten gibt es noch keine CO₂-Schätzung. Sie erscheint nach der nächsten stündlichen Aktualisierung.',
+  'plan.greenBasis': 'Nach der Prognose des erneuerbaren Anteils. Eine CO₂-Prognose gibt es nicht.',
+  'about.co2':
+    'Die CO₂-Werte schätzt Stromblick aus dem Erzeugungsmix, mit Medianwerten der Lebenszyklus-Emissionen des IPCC (AR5, Arbeitsgruppe III, Anhang III): Kohle 820, Gas 490, Biomasse 230, Solar 48, Wasser 24, Kernkraft 12, Wind 11 g CO₂-Äq. pro kWh; sonstige Quellen zählen wie Gas. Sie gelten für den im Land erzeugten Strom, nicht für Importe.',
   'chart.table': 'Daten als Tabelle zeigen',
   'chart.time': 'Zeit',
   'chart.hourly': 'Stundenmittelwerte.',

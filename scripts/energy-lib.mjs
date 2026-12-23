@@ -156,7 +156,7 @@ export function countryFile(country, sections, previous, now) {
     zone: country.zone,
     generatedAt: new Date(now).toISOString(),
   };
-  for (const key of ['price', 'power', 'forecast']) {
+  for (const key of ['price', 'power', 'forecast', 'co2']) {
     const fresh = sections[key];
     if (fresh) out[key] = { ...fresh, fetchedAt: new Date(now).toISOString() };
     else if (previous && previous[key] && typeof previous[key].fetchedAt === 'string')
@@ -164,6 +164,63 @@ export function countryFile(country, sections, previous, now) {
     else out[key] = null;
   }
   return out;
+}
+
+// ---------- CO2 intensity ----------
+//
+// The Energy-Charts API has no CO2 data (checked against its OpenAPI catalogue, Dec 2026), so the
+// intensity is estimated from the generation mix the pipeline already fetches. No extra request.
+//
+// Factors: life-cycle emissions, median values in gCO2eq per kWh, from IPCC AR5 WGIII Annex III,
+// Table A.III.2 (Schlömer et al. 2014). Life-cycle means building, fuel supply and running the
+// plant, not only the chimney. Where IPCC lists several technologies the closest one is used.
+export const CO2_FACTORS = {
+  coal: 820, // "Coal: PC" (lignite and hard coal together)
+  gas: 490, // "Gas: Combined cycle"
+  biomass: 230, // "Biomass: dedicated"
+  solar: 48, // "Solar PV: utility"
+  hydro: 24, // "Hydropower"
+  nuclear: 12, // "Nuclear"
+  wind: 11, // "Wind onshore" (offshore is 12)
+  // Oil, waste, geothermal and the rest have no single IPCC value; counted like gas. An assumption.
+  other: 490,
+};
+export const CO2_SOURCE = 'IPCC AR5 WGIII Annex III, life-cycle medians';
+/** Values outside this range (g/kWh) mean bad input: even an all-coal grid stays below 1000. */
+const CO2_MAX = 1200;
+/** A source group smaller than this share of the largest total may be missing in an interval. */
+const SMALL_GROUP = 0.02;
+
+/**
+ * Generation-weighted CO2 intensity per interval, from parsePower's output. It describes the power
+ * produced in the country; imported power is not counted, exported power is.
+ * An interval is left empty when a group that matters is missing, rather than guessed.
+ */
+export function co2FromPower(power) {
+  if (!power || !power.groups) return null;
+  const keys = Object.keys(power.groups).filter((k) => k in CO2_FACTORS);
+  if (!keys.length) return null;
+  const n = Math.max(...keys.map((k) => power.groups[k].length));
+  const totals = Array.from({ length: n }, (_, i) =>
+    keys.reduce((sum, k) => sum + (power.groups[k][i] ?? 0), 0),
+  );
+  const biggest = Math.max(...totals);
+  if (!(biggest > 0)) return null;
+  const big = keys.filter(
+    (k) => Math.max(...power.groups[k].map((v) => v ?? 0)) >= SMALL_GROUP * biggest,
+  );
+  const values = totals.map((total, i) => {
+    if (
+      total <= 0 ||
+      big.some((k) => power.groups[k][i] === null || power.groups[k][i] === undefined)
+    )
+      return null;
+    const grams = keys.reduce((sum, k) => sum + (power.groups[k][i] ?? 0) * CO2_FACTORS[k], 0);
+    const v = grams / total;
+    return Number.isFinite(v) && v >= 0 && v <= CO2_MAX ? Math.round(v) : null;
+  });
+  if (values.every((v) => v === null)) return null;
+  return { start: power.start, step: power.step, unit: 'gCO2eq/kWh', method: CO2_SOURCE, values };
 }
 
 /** Ten-character UTC day, as the API's start/end parameters accept. */

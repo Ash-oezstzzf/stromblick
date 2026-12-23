@@ -54,6 +54,7 @@ export const EN = {
   'day.tomorrow': 'tomorrow',
   'day.Today': 'Today',
   'day.Tomorrow': 'Tomorrow',
+  'day.Yesterday': 'Yesterday',
   'price.heading': 'Price over the day',
   'price.caption':
     'Day-ahead price per 15 minutes, in ct/kWh. The cheapest {hours} h are highlighted.',
@@ -77,6 +78,25 @@ export const EN = {
   'group.biomass': 'Biomass',
   'group.nuclear': 'Nuclear',
   'group.coal': 'Coal',
+  'tile.co2': 'CO₂ per kWh',
+  'tile.co2Note': 'estimated from generation, {time}',
+  'co2.unit': 'g/kWh',
+  'co2.level.low': 'Low for the last 24 h',
+  'co2.level.mid': 'Typical for the last 24 h',
+  'co2.level.high': 'High for the last 24 h',
+  'co2.heading': 'CO₂ over the last 24 hours',
+  'co2.caption':
+    'Estimated life-cycle CO₂ per kWh generated in the country. The lowest {hours} h are highlighted.',
+  'co2.best': 'Lowest {hours} h: {from}–{to}, about {value} g/kWh.',
+  'co2.summary': 'CO₂ chart, last 24 hours: from {min} to {max} g per kWh.',
+  'co2.greenColumn': 'In the lowest window',
+  'co2.yes': 'Yes',
+  'co2.method':
+    'An estimate, not a measurement: each source’s share of generation times its life-cycle emissions (IPCC median values). Power imported from neighbours is not counted. No CO₂ forecast is available, so the planner uses the renewable forecast.',
+  'co2.missing': 'No CO₂ estimate in this data yet. It appears after the next hourly update.',
+  'plan.greenBasis': 'Based on the renewable share forecast. There is no CO₂ forecast.',
+  'about.co2':
+    'CO₂ values are estimated by Stromblick from the generation mix, using life-cycle median emission factors from the IPCC (AR5, Working Group III, Annex III): coal 820, gas 490, biomass 230, solar 48, hydro 24, nuclear 12, wind 11 g CO₂-eq per kWh; other sources are counted like gas. They cover power generated in the country, not imports.',
   'chart.table': 'Show data as table',
   'chart.time': 'Time',
   'chart.hourly': 'Hourly averages.',

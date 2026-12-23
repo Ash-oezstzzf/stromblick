@@ -50,6 +50,11 @@ export interface CountryData {
   power: PowerData | null;
   /** Forecast renewable share of load, in percent. */
   forecast: Series | null;
+  /**
+   * Estimated life-cycle CO2 intensity of the power generated, in gCO2eq/kWh, for the hours already
+   * measured. There is no forecast. Null in files written before it was added.
+   */
+  co2: Series | null;
 }
 
 export interface Point {
@@ -110,6 +115,16 @@ function power(raw: unknown): PowerData | null {
   };
 }
 
+/** Above this (g/kWh) a CO2 value is a data error; an all-coal grid stays below 1000. */
+export const CO2_MAX = 1200;
+
+function co2(raw: unknown): Series | null {
+  const s = series(raw);
+  if (!s) return null;
+  const values = s.values.map((v) => (v === null || v < 0 || v > CO2_MAX ? null : v));
+  return values.some((v) => v !== null) ? { ...s, values } : null;
+}
+
 /** Checks a published country file. A broken section becomes null; a broken file throws. */
 export function parseCountryData(raw: unknown): CountryData {
   if (
@@ -126,6 +141,7 @@ export function parseCountryData(raw: unknown): CountryData {
     price: series(raw['price']),
     power: power(raw['power']),
     forecast: series(raw['forecast']),
+    co2: co2(raw['co2']),
   };
 }
 
@@ -268,7 +284,7 @@ export const LAST_COUNTRY_KEY = 'stromblick-country';
 
 export type PriceLevel = 'low' | 'mid' | 'high';
 
-/** Where a price sits within the day's prices: lowest third, middle third or highest third. */
+/** Where a value sits among others (a price in its day, CO2 in the last 24 h): lowest, middle or highest third. */
 export function priceLevel(value: number, day: Point[]): PriceLevel | null {
   const values = day.flatMap((p) => (p.v === null ? [] : [p.v])).sort((a, b) => a - b);
   if (values.length < 8) return null;

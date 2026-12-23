@@ -26,6 +26,17 @@ const quarter = (values: (number | null)[]) => ({
 });
 
 describe('parseCountryData', () => {
+  it('reads the CO2 estimate, drops impossible values, and loads older files without it', () => {
+    const base = { version: 1, country: 'de', generatedAt: 'x', price: quarter([1, 2]) };
+    const data = parseCountryData({ ...base, co2: quarter([350, -5, 5000, null, 120]) });
+    expect(data.co2?.values).toEqual([350, null, null, null, 120]);
+    const old = parseCountryData(base);
+    expect(old.co2).toBeNull();
+    expect(old.price?.values).toEqual([1, 2]);
+    expect(parseCountryData({ ...base, co2: quarter([9999]) }).co2).toBeNull();
+    expect(parseCountryData({ ...base, co2: 'broken' }).co2).toBeNull();
+  });
+
   it('accepts a valid file and drops broken sections', () => {
     const data = parseCountryData({
       version: 1,

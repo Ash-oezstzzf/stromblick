@@ -130,6 +130,26 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
             <p class="note">{{ i18n.t('tile.tomorrowPending') }}</p>
           }
         </article>
+        <article class="tile tile-co2">
+          <h2>{{ i18n.t('tile.co2') }}</h2>
+          @if (co2Now(); as c) {
+            <p class="value">
+              {{ i18n.number(c.v, 0) }} <span class="unit">{{ i18n.t('co2.unit') }}</span>
+            </p>
+            @if (co2Level(); as l) {
+              <p class="co2-level" [attr.data-level]="l">
+                <span class="level-icon" aria-hidden="true">{{
+                  l === 'low' ? '↓' : l === 'high' ? '↑' : '→'
+                }}</span>
+                {{ i18n.t(co2LevelKey(l)) }}
+              </p>
+            }
+            <p class="note">{{ i18n.t('tile.co2Note', { time: i18n.clock(c.t) }) }}</p>
+          } @else {
+            <p class="value muted">{{ i18n.t('tile.noValue') }}</p>
+            <p class="note">{{ i18n.t('co2.missing') }}</p>
+          }
+        </article>
       </section>
 
       <section class="card planner" aria-labelledby="plan-heading">
@@ -173,6 +193,7 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
             } @else {
               <p>{{ i18n.t('plan.none') }}</p>
             }
+            <p class="basis">{{ i18n.t('plan.greenBasis') }}</p>
           </article>
         </div>
       </section>
@@ -349,10 +370,72 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
         </section>
       </div>
 
+      <section class="card" aria-labelledby="co2-heading">
+        <h2 id="co2-heading">{{ i18n.t('co2.heading') }}</h2>
+        <p class="caption">{{ i18n.t('co2.caption', { hours: hours() }) }}</p>
+        @if (co2Points().length) {
+          @if (co2Greenest(); as w) {
+            <p class="co2-best">
+              <span class="level-icon" aria-hidden="true">↓</span>
+              {{
+                i18n.t('co2.best', {
+                  hours: hours(),
+                  from: pastClock(w.start),
+                  to: i18n.clock(w.end),
+                  value: i18n.number(w.average, 0),
+                })
+              }}
+            </p>
+          }
+          <app-bar-chart
+            [points]="co2Points()"
+            [stepMs]="co2Step()"
+            [label]="co2Summary()"
+            [axisFormat]="intAxis"
+            [valueFormat]="co2Value"
+            [highlight]="co2Greenest()"
+            [now]="null"
+          />
+          <details>
+            <summary>{{ i18n.t('chart.table') }}</summary>
+            <table>
+              <caption>
+                {{
+                  co2Summary()
+                }}
+                {{
+                  i18n.t('chart.hourly')
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ i18n.t('chart.time') }}</th>
+                  <th scope="col">{{ i18n.t('co2.unit') }}</th>
+                  <th scope="col">{{ i18n.t('co2.greenColumn') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of co2Table(); track row.t) {
+                  <tr>
+                    <th scope="row">{{ pastClock(row.t) }}</th>
+                    <td>{{ row.v === null ? '–' : i18n.number(row.v, 0) }}</td>
+                    <td>{{ row.green ? i18n.t('co2.yes') : '' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </details>
+          <p class="caption">{{ i18n.t('co2.method') }}</p>
+        } @else {
+          <p class="notice">{{ i18n.t('co2.missing') }}</p>
+        }
+      </section>
+
       <section class="card about" aria-labelledby="about-heading">
         <h2 id="about-heading">{{ i18n.t('about.heading') }}</h2>
         <p>{{ i18n.t('about.prices', { zone: zone() }) }}</p>
         <p>{{ i18n.t('about.source') }}</p>
+        <p>{{ i18n.t('about.co2') }}</p>
         <p>{{ i18n.t('about.privacy') }}</p>
         <p class="muted">{{ i18n.t('about.noAdvice') }}</p>
       </section>
@@ -535,6 +618,58 @@ export class DashboardPage {
       : '';
   });
 
+  // ---------- CO2 (estimated from the measured mix; no forecast exists) ----------
+  private readonly co2 = computed(() => this.data()?.co2 ?? null);
+  protected readonly co2Step = computed(() => (this.co2()?.step ?? 900) * 1000);
+  /** The last 24 hours that have values, like the mix chart. */
+  protected readonly co2Points = computed(() => {
+    const c = this.co2();
+    if (!c) return [];
+    const points = toPoints(c);
+    let last = points.length - 1;
+    while (last >= 0 && points[last].v === null) last--;
+    if (last < 1) return [];
+    const perDay = Math.round(86_400 / c.step);
+    return points.slice(Math.max(0, last + 1 - perDay), last + 1);
+  });
+  protected readonly co2Now = computed(() => {
+    const c = this.co2();
+    return c ? latest(c) : null;
+  });
+  protected readonly co2Level = computed(() => {
+    const now = this.co2Now();
+    return now ? priceLevel(now.v, this.co2Points()) : null;
+  });
+  protected co2LevelKey = (level: string) => `co2.level.${level}` as TranslationKey;
+  /** The lowest-CO2 stretch of the chosen length within the last 24 hours. */
+  protected readonly co2Greenest = computed(() => {
+    const points = this.co2Points();
+    if (!points.length) return null;
+    const step = this.co2Step() / 1000;
+    return bestWindow(
+      { start: points[0].t / 1000, step, values: points.map((p) => p.v) },
+      this.hours(),
+      points[0].t,
+      'min',
+    );
+  });
+  protected readonly co2Table = computed(() => {
+    const w = this.co2Greenest();
+    return hourly(this.co2Points()).map((row) => ({
+      ...row,
+      green: !!w && row.t >= w.start && row.t < w.end,
+    }));
+  });
+  protected readonly co2Summary = computed(() => {
+    const s = stats(this.co2Points());
+    return s
+      ? this.i18n.t('co2.summary', {
+          min: this.i18n.number(s.min.v, 0),
+          max: this.i18n.number(s.max.v, 0),
+        })
+      : '';
+  });
+
   // ---------- freshness ----------
   protected readonly staleAge = computed(() => {
     const d = this.data();
@@ -556,6 +691,9 @@ export class DashboardPage {
   protected readonly gwAxis = (v: number) => this.i18n.number(v / 1000, 0);
   protected readonly gwValue = (v: number) => `${this.gw(v)} GW`;
   protected readonly percentAxis = (v: number) => this.i18n.number(v, 0);
+  protected readonly intAxis = (v: number) => this.i18n.number(v, 0);
+  protected readonly co2Value = (v: number) =>
+    `${this.i18n.number(v, 0)} ${this.i18n.t('co2.unit')}`;
   protected readonly percentValue = (v: number) => `${this.i18n.number(v, 0)} %`;
 
   protected range(w: Window): string {
@@ -574,6 +712,13 @@ export class DashboardPage {
     return cetDay(t) === this.today()
       ? this.i18n.clock(t)
       : `${this.i18n.t('day.Tomorrow')} ${this.i18n.clock(t)}`;
+  }
+
+  /** For past times (the CO2 chart): "Yesterday 22:15" for times before today. */
+  protected pastClock(t: number): string {
+    return cetDay(t) === this.today()
+      ? this.i18n.clock(t)
+      : `${this.i18n.t('day.Yesterday')} ${this.i18n.clock(t)}`;
   }
 
   constructor() {

@@ -1,6 +1,6 @@
 // Deterministic, realistic-looking data for end-to-end tests and offline development.
 // The shape matches what fetch-data.mjs writes, so the app cannot tell the difference.
-import { COUNTRIES } from './energy-lib.mjs';
+import { COUNTRIES, co2FromPower } from './energy-lib.mjs';
 
 /** Midnight in Berlin (as unix seconds) of the day containing `nowMs`. */
 function berlinMidnight(nowMs) {
@@ -51,6 +51,16 @@ export function fixtureCountry(id, nowMs = Date.now()) {
   const load = Array.from({ length: elapsed }, (_, i) => Math.round(total(i) * 1.05));
   const renewable = (i) => groups.hydro[i] + groups.biomass[i] + groups.wind[i] + groups.solar[i];
 
+  const power = {
+    start,
+    step: 900,
+    groups,
+    load,
+    netImport: load.map((l, i) => l - total(i)),
+    renewableShare: load.map((l, i) => Math.round((renewable(i) / l) * 1000) / 10),
+    fetchedAt: stamp,
+  };
+
   return {
     version: 1,
     country: id,
@@ -64,15 +74,8 @@ export function fixtureCountry(id, nowMs = Date.now()) {
       license: 'CC BY 4.0 (fixture)',
       fetchedAt: stamp,
     },
-    power: {
-      start,
-      step: 900,
-      groups,
-      load,
-      netImport: load.map((l, i) => l - total(i)),
-      renewableShare: load.map((l, i) => Math.round((renewable(i) / l) * 1000) / 10),
-      fetchedAt: stamp,
-    },
+    power,
+    co2: { ...co2FromPower(power), fetchedAt: stamp },
     forecast: {
       start,
       step: 900,

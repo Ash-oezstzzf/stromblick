@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CO2_FACTORS,
   DataError,
+  co2FromPower,
   countryFile,
   isoDay,
   parseForecast,
@@ -104,4 +106,47 @@ test('countryFile keeps an earlier section when a fetch failed, and stamps fresh
 
 test('isoDay formats UTC days', () => {
   assert.equal(isoDay(Date.UTC(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
+test('co2FromPower weights each source by its generation', () => {
+  const power = {
+    start: t0,
+    step: 900,
+    groups: { coal: [500, 0, 100], wind: [500, 1000, 0], solar: [0, 0, 0] },
+  };
+  const co2 = co2FromPower(power);
+  // Half coal, half wind; all wind; all coal.
+  assert.deepEqual(co2.values, [Math.round((820 + 11) / 2), 11, 820]);
+  assert.equal(co2.unit, 'gCO2eq/kWh');
+  assert.equal(co2.start, t0);
+  assert.match(co2.method, /IPCC/);
+});
+
+test('co2FromPower leaves an interval empty when a large source is missing, not when a tiny one is', () => {
+  const co2 = co2FromPower({
+    start: t0,
+    step: 900,
+    groups: { gas: [1000, null, 1000], hydro: [1000, 1000, 1000], other: [5, 5, null] },
+  });
+  assert.equal(co2.values[1], null);
+  assert.ok(co2.values[2] !== null);
+});
+
+test('co2FromPower gives null for no generation, and every factor stays in a plausible range', () => {
+  assert.equal(co2FromPower({ start: t0, step: 900, groups: { wind: [0, 0] } }), null);
+  assert.equal(co2FromPower(null), null);
+  for (const v of Object.values(CO2_FACTORS)) assert.ok(v > 0 && v < 1000);
+});
+
+test('countryFile keeps the last CO2 section when this run has none', () => {
+  const old = {
+    co2: { start: t0, step: 900, values: [300], fetchedAt: '2026-12-01T00:00:00.000Z' },
+  };
+  const file = countryFile(
+    { id: 'de', zone: 'DE-LU' },
+    { price: null, power: null, forecast: null, co2: null },
+    old,
+    Date.UTC(2026, 11, 2),
+  );
+  assert.deepEqual(file.co2, old.co2);
 });
