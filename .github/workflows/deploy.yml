@@ -59,6 +59,10 @@ jobs:
         run: node scripts/write-fixture.mjs dist/stromblick/browser/data
       - name: One HTML file per page with its own title and link preview; 404.html for the rest
         run: node scripts/static-pages.mjs dist/stromblick/browser static-pages.json
+      - name: Record the final file hashes for offline mode (the step above changes index.html)
+        run: |
+          npx ngsw-config dist/stromblick/browser ngsw-config.json /stromblick/
+          node scripts/check-offline.mjs dist/stromblick/browser /stromblick/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'
         with:
