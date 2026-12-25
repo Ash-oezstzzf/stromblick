@@ -19,7 +19,7 @@ export const EN = {
     'The data could not be loaded. Check your connection; the page tries again automatically.',
   'state.retry': 'Try again',
   'state.stale':
-    'This data is {age} old. The hourly update may be delayed; values can be out of date.',
+    'Some of this data is {age} old. The hourly update may be delayed; values can be out of date.',
   'state.offline': 'You are offline. Showing the last data saved on this device.',
   'state.missing': 'This part of the data is temporarily unavailable.',
   'tile.priceNow': 'Price now',
@@ -107,7 +107,7 @@ export const EN = {
   'about.prices':
     'Prices are wholesale day-ahead prices of the bidding zone ({zone}). Your bill adds grid fees, taxes and the supplier margin, so a dynamic tariff costs more, but it follows these prices hour by hour.',
   'about.source':
-    'Data: Energy-Charts.info (Fraunhofer ISE), licensed CC BY 4.0. Prices from Bundesnetzagentur | SMARD.de. Times are Central European time.',
+    'Data: Energy-Charts.info (Fraunhofer ISE), licensed CC BY 4.0. Prices from Bundesnetzagentur | SMARD.de. When Energy-Charts is unavailable, generation for Germany and Austria comes from SMARD.de too, and the renewable forecast is calculated from its wind, solar and demand forecasts. Times are Central European time.',
   'about.noAdvice': 'For information only, without guarantee. Not financial or energy advice.',
   'about.privacy':
     'No cookies, no tracking, no accounts. Your theme and language choices stay on this device.',

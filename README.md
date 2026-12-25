@@ -20,15 +20,17 @@ Since 2025, German electricity suppliers must offer dynamic tariffs that follow 
 ```
 Energy-Charts API ──(hourly GitHub Actions job)──► validate ──► data/<country>.json ──► GitHub Pages ──► Angular app
                      paced requests, Retry-After,      │
-                     falls back to the last good data ─┘
+                     SMARD.de as backup source,        │
+                     then the last good data ──────────┘
 ```
 
 The Energy-Charts API is rate-limited and does not allow browser requests from other sites, so the browser never calls it. A scheduled GitHub Actions job fetches the data, validates it and publishes small JSON files together with the app:
 
-- **Polite fetching** (`scripts/fetch-data.mjs`): requests to the same endpoint are spaced 31 s apart (the API allows about two per minute), `429` and `5xx` answers are retried after the server's `Retry-After`, and responses are size-capped and time-limited.
+- **Polite fetching** (`scripts/fetch-data.mjs`): requests to the same endpoint are spaced 31 s apart (the API allows about two per minute), `429` answers are retried after the server's `Retry-After`, an outage is retried once, and responses are size-capped and time-limited.
 - **Validation** (`scripts/energy-lib.mjs`, pure and unit-tested): regular timestamps, matching lengths, expected units, plausible price range, clamped percentages. Bad data is rejected, never published.
+- **Backup source** (`scripts/smard-lib.mjs`): when Energy-Charts is down, prices (all three countries), generation and load (Germany and Austria) come from [SMARD.de](https://www.smard.de), and go through the same validation. SMARD has no renewable-share forecast, so it is calculated from its wind, solar and load forecasts plus the last day's average of hydro and biomass. Over about two days of overlapping data in December 2026 the prices were identical, the renewable share differed by about 1.6 percentage points on average and the forecast by about 2.5. There is no Swiss generation on SMARD, so that part keeps its last version.
 - **CO₂ estimate** (`co2FromPower` in `scripts/energy-lib.mjs`): computed from the generation already fetched, so it adds no request. Values outside 0–1200 g/kWh are dropped, and an interval is left empty when a large source is missing from it rather than guessed.
-- **Graceful degradation:** if a section cannot be fetched, the last published version of that section is kept with its original timestamp. The app compares timestamps and warns when data is more than three hours old. The job fails only when nothing at all could be fetched.
+- **Graceful degradation:** if a section cannot be fetched from either source, the last published version of that section is kept with its original timestamp. The app compares timestamps and warns when data is more than three hours old. The job fails only when nothing at all could be fetched.
 - **The app validates again** (`parseCountryData`) before any component sees the data, so a broken file shows an error message rather than a broken page.
 
 ## Tech
@@ -44,7 +46,7 @@ The Energy-Charts API is rate-limited and does not allow browser requests from o
 
 | Layer         | Tool                               | What                                                                                                                                                                                                                                                   |
 | ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Data pipeline | `node --test`                      | parsing, validation, CO₂ estimate, fallback to earlier data                                                                                                                                                                                            |
+| Data pipeline | `node --test`                      | parsing, validation, CO₂ estimate, SMARD backup, fallback to earlier data                                                                                                                                                                              |
 | Domain logic  | Vitest                             | windows, statistics, CET days across DST, file validation (also older files without CO₂), translations                                                                                                                                                 |
 | End to end    | Playwright on the production build | tiles, planner, country and language switch, theme persistence, stale-data warning, error and retry, malformed data, 404, keyboard chart reading, the CO₂ tile, chart, lowest window and table, a data file from before CO₂ was added, six phone sizes |
 | Accessibility | axe-core                           | WCAG 2.2 AA rules, light and dark theme                                                                                                                                                                                                                |
@@ -94,6 +96,6 @@ What this means:
 ## Data and licence
 
 - Data: [Energy-Charts.info](https://www.energy-charts.info) by Fraunhofer ISE, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Price data: Bundesnetzagentur | [SMARD.de](https://www.smard.de). Values are converted from EUR/MWh to ct/kWh, and generation sources are grouped (e.g. lignite and hard coal as "Coal").
-- CO₂ values are Stromblick's own estimate from that data with IPCC emission factors (see above), not data from Energy-Charts.
+- CO₂ values are Stromblick's own estimate from that data with IPCC emission factors (see above), not data from Energy-Charts or SMARD.
 - Prices are **wholesale** day-ahead prices. A household bill adds grid fees, taxes and the supplier's margin. For information only, without guarantee; not financial or energy advice.
 - Code: [MIT](LICENSE).

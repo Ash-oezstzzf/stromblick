@@ -98,7 +98,7 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
           @if (renewableNow(); as r) {
             <p class="value">{{ i18n.number(r.v, 0) }} <span class="unit">%</span></p>
             <div class="meter" aria-hidden="true"><span [style.width.%]="r.v"></span></div>
-            <p class="note">{{ i18n.t('tile.renewableNote', { time: i18n.clock(r.t) }) }}</p>
+            <p class="note">{{ i18n.t('tile.renewableNote', { time: pastClock(r.t) }) }}</p>
           } @else {
             <p class="value muted">{{ i18n.t('tile.noValue') }}</p>
           }
@@ -144,7 +144,7 @@ const DURATIONS = [1, 2, 3, 4, 5, 6];
                 {{ i18n.t(co2LevelKey(l)) }}
               </p>
             }
-            <p class="note">{{ i18n.t('tile.co2Note', { time: i18n.clock(c.t) }) }}</p>
+            <p class="note">{{ i18n.t('tile.co2Note', { time: pastClock(c.t) }) }}</p>
           } @else {
             <p class="value muted">{{ i18n.t('tile.noValue') }}</p>
             <p class="note">{{ i18n.t('co2.missing') }}</p>
@@ -714,11 +714,13 @@ export class DashboardPage {
       : `${this.i18n.t('day.Tomorrow')} ${this.i18n.clock(t)}`;
   }
 
-  /** For past times (the CO2 chart): "Yesterday 22:15" for times before today. */
+  /** For past times: "22:15" today, "Yesterday 22:15", and the date for anything older. */
   protected pastClock(t: number): string {
-    return cetDay(t) === this.today()
-      ? this.i18n.clock(t)
-      : `${this.i18n.t('day.Yesterday')} ${this.i18n.clock(t)}`;
+    const day = cetDay(t);
+    if (day === this.today()) return this.i18n.clock(t);
+    return nextDay(day) === this.today()
+      ? `${this.i18n.t('day.Yesterday')} ${this.i18n.clock(t)}`
+      : this.i18n.dateTime(t);
   }
 
   constructor() {

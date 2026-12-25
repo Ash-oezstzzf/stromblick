@@ -92,7 +92,19 @@ test('warns when the data is old', async ({ page }) => {
   const old = new Date(Date.now() - 6 * 3_600_000).toISOString();
   await serveData(page, (d) => ({ ...d, price: { ...(d['price'] as object), fetchedAt: old } }));
   await page.goto('./de');
-  await expect(page.getByText(/This data is 6 hours old/)).toBeVisible();
+  await expect(page.getByText(/Some of this data is 6 hours old/)).toBeVisible();
+});
+
+test('puts a date on a renewable share from an earlier day', async ({ page }) => {
+  await serveData(page, (d) => {
+    const power = d['power'] as { start: number };
+    return { ...d, power: { ...power, start: power.start - 3 * 86_400 } };
+  });
+  await page.goto('./de');
+  const tile = page.locator('.tile', { has: page.getByRole('heading', { name: /renewable/i }) });
+  await expect(tile.locator('.note')).toHaveText(
+    /of consumption, \w{3},? \d{1,2} \w{3},? \d{2}:\d{2}/,
+  );
 });
 
 test('explains a failed load and offers a retry', async ({ page }) => {

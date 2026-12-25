@@ -21,7 +21,7 @@ export const DE: Record<TranslationKey, string> = {
     'Die Daten konnten nicht geladen werden. Bitte Verbindung prüfen; die Seite versucht es automatisch erneut.',
   'state.retry': 'Erneut versuchen',
   'state.stale':
-    'Diese Daten sind {age} alt. Die stündliche Aktualisierung ist evtl. verzögert; Werte können veraltet sein.',
+    'Einige dieser Daten sind {age} alt. Die stündliche Aktualisierung ist evtl. verzögert; Werte können veraltet sein.',
   'state.offline':
     'Sie sind offline. Angezeigt werden die zuletzt auf diesem Gerät gespeicherten Daten.',
   'state.missing': 'Dieser Teil der Daten ist vorübergehend nicht verfügbar.',
@@ -111,7 +111,7 @@ export const DE: Record<TranslationKey, string> = {
   'about.prices':
     'Die Preise sind Großhandelspreise des Day-Ahead-Markts der Gebotszone ({zone}). Auf der Rechnung kommen Netzentgelte, Steuern und die Marge des Versorgers dazu; ein dynamischer Tarif ist daher teurer, folgt diesen Preisen aber Stunde für Stunde.',
   'about.source':
-    'Daten: Energy-Charts.info (Fraunhofer ISE), Lizenz CC BY 4.0. Preise von Bundesnetzagentur | SMARD.de. Zeiten in mitteleuropäischer Zeit.',
+    'Daten: Energy-Charts.info (Fraunhofer ISE), Lizenz CC BY 4.0. Preise von Bundesnetzagentur | SMARD.de. Ist Energy-Charts nicht erreichbar, stammt auch die Erzeugung für Deutschland und Österreich von SMARD.de, und die Prognose der Erneuerbaren wird aus dessen Prognosen für Wind, Solar und Verbrauch berechnet. Zeiten in mitteleuropäischer Zeit.',
   'about.noAdvice': 'Nur zur Information, ohne Gewähr. Keine Finanz- oder Energieberatung.',
   'about.privacy':
     'Keine Cookies, kein Tracking, keine Konten. Design- und Sprachwahl bleiben auf diesem Gerät.',

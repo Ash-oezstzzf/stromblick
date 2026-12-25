@@ -32,7 +32,7 @@ jobs:
       # Full test suite on code changes; the hourly data run skips it (the code has not changed).
       - name: Data pipeline tests
         if: github.event_name != 'schedule'
-        run: node --test scripts/energy-lib.test.mjs
+        run: npm run test:data
       - name: Unit tests
         if: github.event_name != 'schedule'
         run: npx ng test --watch=false
@@ -52,6 +52,7 @@ jobs:
       - name: Build for GitHub Pages
         run: npx ng build --base-href /stromblick/
       - name: Fetch and validate the latest data
+        timeout-minutes: 12
         if: github.event_name != 'pull_request'
         run: node scripts/fetch-data.mjs --out=dist/stromblick/browser/data --previous=https://ash-oezstzzf.github.io/stromblick/data
       - name: Use fixture data for pull-request builds
