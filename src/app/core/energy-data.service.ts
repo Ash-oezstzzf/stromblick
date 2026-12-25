@@ -33,9 +33,12 @@ export class EnergyDataService {
 
   /** A resource for one country that reloads while the page is visible. Call in an injection context. */
   country(id: Signal<CountryId>) {
-    const resource = httpResource<CountryData>(() => `data/${id()}.json`, {
-      parse: parseCountryData,
-    });
+    // GitHub Pages lets browsers keep a file for 10 minutes. 'no-cache' asks the server first, so a new
+    // run shows at once; an unchanged file still costs only a small "not modified" answer.
+    const resource = httpResource<CountryData>(
+      () => ({ url: `data/${id()}.json`, cache: 'no-cache' }),
+      { parse: parseCountryData },
+    );
     const reload = () => {
       if (this.document.visibilityState === 'visible') resource.reload();
     };

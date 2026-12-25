@@ -107,6 +107,30 @@ test('puts a date on a renewable share from an earlier day', async ({ page }) =>
   );
 });
 
+test('asks the server for new data on every visit instead of using a saved copy', async ({
+  page,
+}) => {
+  // Records how each data file is requested.
+  await page.addInitScript(() => {
+    const modes: (string | undefined)[] = [];
+    Object.assign(window, { dataCacheModes: modes });
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes('data/')) modes.push(init?.cache ?? (input as Request).cache);
+      return original(input, init);
+    };
+  });
+  await serveData(page);
+  await page.goto('./de');
+  await expect(page.getByRole('heading', { name: 'Price now' })).toBeVisible();
+  const modes = await page.evaluate(
+    () => (window as unknown as { dataCacheModes: string[] }).dataCacheModes,
+  );
+  expect(modes.length).toBeGreaterThan(0);
+  expect(new Set(modes)).toEqual(new Set(['no-cache']));
+});
+
 test('explains a failed load and offers a retry', async ({ page }) => {
   await page.route('**/data/*.json', (route) =>
     route.fulfill({ status: 503, body: 'unavailable' }),
